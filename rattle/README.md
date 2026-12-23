@@ -1,6 +1,6 @@
 # Rattle experiment: counting approvals
 
-> **Draft. It has never been compiled or checked.** It was written from Rattle's documentation. Nothing here is proved until Rattle says so.
+> **Draft. The program has never been compiled or proved.** It was written from Rattle's documentation. Only the definitions in `specs/` have been tested so far.
 
 This is the `count` function from [`verified/src/lib.rs`](../verified/src/lib.rs), slightly simplified, written in [Rattle](https://github.com/anthropics/rattle). The point is to compare the two tools on one small, security-critical function: how much work the proof takes, how long the specification is, how fast the result runs, and what has to be trusted.
 
@@ -12,10 +12,12 @@ Verus proves things about Rust source code and then trusts the Rust compiler. Ra
 | `specs/Lib.antt` | What "approves" and "how many" mean |
 | `proofs/Invariants.antt` | What stays true during the loop |
 | `proofs/Lib.antt` | The tactic that should prove the rest |
+| `check_definitions.py` | Tests `specs/` with Rattle's proof checker alone |
+| `verus/` | The same function in Rust and Verus, for [the comparison](../docs/comparison.md) |
 
 It closely follows the [counting-loop example](https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#a-loop) in Rattle's reference.
 
-The Verus version counts within a given range of the list, and this one counts the whole list. A fair comparison has to use the same version on both sides.
+The library's version counts within a given range of the list, and this one counts the whole list. So `verus/count.rs` is a Rust version that also counts the whole list.
 
 ## To try it
 
@@ -31,3 +33,6 @@ After it proves, break the code in these ways. Each one must be refused:
 - count signatures instead of signers
 - start the count at 1
 - ignore the mode
+- skip the last signer
+
+`verus/check.sh` does the same for the Rust version.

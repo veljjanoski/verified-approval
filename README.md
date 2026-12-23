@@ -79,6 +79,6 @@ Hybrid signatures, threshold signing and key rotation are all well known, and th
 | `experiments/` | client tests and rule model for the TUF design |
 | `rattle/` | unfinished experiment, not compiled or proved |
 | `scripts/` | proof, planted-bug and test runners |
-| `docs/` | specification, prior-art check and draft TUF design |
+| `docs/` | specification, prior-art check, draft TUF design and unfinished Rattle comparison |
 
 Licence: [Apache 2.0](LICENSE).
