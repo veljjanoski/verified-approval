@@ -76,6 +76,7 @@ def repository(roots, target_signers, online):
     files["snapshot.json"] = signed(Snapshot(expires=EXPIRES, meta={"targets.json": MetaFile(1)}), [online])
     files["timestamp.json"] = signed(Timestamp(expires=EXPIRES, snapshot_meta=MetaFile(1)), [online])
     files["app"] = APP
+    files[targets.targets["app"].hashes["sha256"] + ".app"] = APP  # for clients that always add the hash
     files["1.targets.json"], files["1.snapshot.json"] = files["targets.json"], files["snapshot.json"]
     return files
 
@@ -96,7 +97,8 @@ def update(files):
             return f"refused ({type(e).__name__}: {str(e)[:60]})"
 
 
-def main():
+def build():
+    """The test cases, plus what main() needs for its last checks."""
     a, b, c = people = [Person() for _ in range(3)]
     online = CryptoSigner.generate_ed25519()
     classical = lambda *who: [p.classical for p in who]
@@ -133,6 +135,11 @@ def main():
         ("THE TRAP: ML-DSA keys in the normal list, one person signs", repository([root1, trap], both(a), online), "installed", "refused (DeserializationError"),
     ]
 
+    return cases, root1, root2, extra
+
+
+def main():
+    cases, root1, root2, extra = build()
     print(f"python-tuf {version('tuf')}, securesystemslib {version('securesystemslib')}, cryptography {version('cryptography')}")
     ok = True
     for with_mldsa in (True, False):
@@ -156,4 +163,5 @@ def main():
     raise SystemExit(not ok)
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -76,7 +76,7 @@ Hybrid signatures, threshold signing and key rotation are all well known, and th
 | `verified/` | the library, its specification and its proofs |
 | `demo/` | example host and attack demo, not verified |
 | `reference/`, `vectors/` | independent Python version and shared test vectors |
-| `experiments/` | client test and rule model for the TUF design |
+| `experiments/` | client tests and rule model for the TUF design |
 | `rattle/` | unfinished experiment, not compiled or proved |
 | `scripts/` | proof, planted-bug and test runners |
 | `docs/` | specification, prior-art check and draft TUF design |

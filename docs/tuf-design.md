@@ -12,7 +12,7 @@ I propose to:
 2. add a small signed field to TUF's root file with a **second, post-quantum threshold** for each role
 3. leave everything else to an ordinary TUF client
 
-Clients that don't know the new field should ignore it, so one repository could serve everyone. This works in the Python client, which is [the only one tested so far](#does-an-unmodified-client-accept-it). TUF's maintainers [discussed this problem](https://github.com/theupdateframework/go-tuf/issues/723) in March 2026 and wanted a solution that doesn't break older clients.
+Clients that don't know the new field should ignore it, so one repository could serve everyone. This works in [the Python, JavaScript, Go and Rust clients I tested](#does-an-unmodified-client-accept-it). TUF's maintainers [discussed this problem](https://github.com/theupdateframework/go-tuf/issues/723) in March 2026 and wanted a solution that doesn't break older clients.
 
 The idea is not entirely new. [pq-tuf-artifact](https://github.com/wxb1104/pq-tuf-artifact) already stores a minimum number of quantum-safe signers in an extra signed root field. But it puts its new key types in the normal key list, which clients without those types can't use. The difference here is keeping the post-quantum keys **out of the normal list**, so existing clients carry on. I haven't found that suggested elsewhere.
 
@@ -84,17 +84,17 @@ So the extension is only needed during the hybrid stage. An older client gets no
 This is slightly looser than our current rule, where each *person* must provide both signatures. Here, Alice and Bob could supply the classical ones while Bob and Carol supply the post-quantum ones. The protection against a broken type is the same, and nobody has to record which keys belong together.
 
 ### Does an unmodified client accept it?
-**Python: yes, tested.** This only shows that existing clients tolerate the field. No client that *enforces* it exists yet. [The test](../experiments/tuf_extra_field.py) runs the full update process of python-tuf 7.0.1 with real Ed25519, P-256 and ML-DSA-65 signatures. I ran everything twice: normally, and with ML-DSA support removed to imitate an older client.
+**Yes, in all four languages I tested.** This only shows that existing clients tolerate the field. No client that *enforces* it exists yet. [The test](../experiments/tuf_extra_field.py) runs the full update process of python-tuf 7.0.1 with real Ed25519, P-256 and ML-DSA-65 signatures. I ran everything twice: normally, and with ML-DSA support removed.
 
-| Case | Result, both ways |
+[A second test](../experiments/tuf_clients.py) gives the same cases to tuf-js 6.0.3 (JavaScript), go-tuf 2.6.0, tough 0.24.1 (Rust) and python-tuf 3.1.1, a release from February 2024. Each client downloads from a local web server with its own code.
+
+| Case | Result, in every client |
 |---|---|
 | Move to hybrid, replace a person, start fresh from a hybrid root | Installs |
 | New field changed after signing | Refused |
 | Too few classical signatures, plus three ML-DSA ones, on root or targets | Refused |
 
-The test also reproduced the trap from section 4. With ML-DSA keys in the *normal* list and a threshold of 2, the standard client installed a file signed by **one** person. With ML-DSA support removed, it couldn't read that root file at all. Both are good reasons to keep the new keys in a separate field.
-
-**Go, Rust and JavaScript: not tested.** From reading their code, go-tuf, tough and tuf-js also keep unknown root fields and count only signatures from keys listed for the role.
+The test also reproduced the trap from section 4. With ML-DSA keys in the *normal* list and a threshold of 2, python-tuf 7.0.1 and go-tuf 2.6.0 installed a file signed by **one** person. tough and the old Python release couldn't read that root file at all, because they don't know ML-DSA. tuf-js refused the file, because it counted only the classical signature. The first two results are good reasons to keep the new keys in a separate field.
 
 This is how these clients behave. I found no rule in the TUF specification that says they must ignore unknown root fields, so the maintainers should be asked whether it can be relied on. Real repositories already do: Sigstore's root file labels keys with their owner.
 
@@ -155,7 +155,7 @@ If everyone who uses a repository can upgrade together, the combined key type is
 
 ## Plan
 
-1. **Test the assumption.** Python is done. Go, Rust and JavaScript are next.
+1. **Test the assumption.** Done, for the Python, JavaScript, Go and Rust clients.
 2. **Try the new rules in Python**, with random histories, planted bugs and Sigstore's real root history.
 3. **Ask the TUF community,** starting with that discussion, before investing in proofs.
 4. **Extend the Verus library** and prove the theorems again for several roles.
@@ -176,4 +176,4 @@ If everyone who uses a repository can upgrade together, the combined key type is
 
 I read the TUF specification, TAP 21 and the pq-tuf-artifact documentation, and examined Sigstore's 16 public root files. An automated reviewer checked the facts and the client test, but did not complete its review of the security design or the counter rule. My own model then showed the first counter rule to be wrong, so other mistakes are possible.
 
-I also searched TUF's issue trackers briefly and read the go-tuf discussion, but not the notes of the community meetings it mentions. Only the Python client has been tested, its older version was imitated rather than installed, and nobody from the TUF project has seen this.
+I also searched TUF's issue trackers briefly and read the go-tuf discussion, but not the notes of the community meetings it mentions. The client tests cover small sample repositories without delegated roles, and nobody from the TUF project has seen this.
