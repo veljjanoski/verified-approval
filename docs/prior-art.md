@@ -20,7 +20,7 @@ What I did not find is the combination:
 |---|---|---|
 | [Mi-Cho-Coq generic multisig](https://github.com/spruceid/mi-cho-coq/blob/main/src/contracts_coq/generic_multisig.v) (Tezos, Coq) | Proof that contract code matches a k-of-n specification with a replay counter and changes to keys and threshold | No signature-type rules or failure model. The specification does not require distinct keys or a sensible new threshold. |
 | [dregg](https://github.com/emberian/dregg) (Lean) | [Static proof](https://github.com/emberian/dregg/blob/main/metatheory/Dregg2/Crypto/HybridQuorum.lean) that a hybrid certificate survives total failure of either half. [Separate proofs](https://github.com/emberian/dregg/blob/main/metatheory/Dregg2/Apps/PreRotation.lean) about key rotation. | Its hybrid work also covers threshold signatures. In the files I read, none of this is combined with rotation: the rotation proofs do not mention signature types. It is part of a large operating system, not a small library. |
-| [pq-tuf-artifact](https://github.com/wxb1104/pq-tuf-artifact) (Python) | **Closest design.** A threshold plus a minimum number of quantum-safe signers, with root rotation, for TUF and Uptane | Tested with 22 attack cases, not machine-checked. The rotation check I read does not compare the new quantum-safe minimum with the old one. |
+| [pq-tuf-artifact](https://github.com/wxb1104/pq-tuf-artifact) (Python) | **Closest design.** A threshold plus a minimum number of quantum-safe signers, stored in a signed root field, with root rotation, for TUF and Uptane | Tested with 22 attack cases, not machine-checked. The rotation check I read does not compare the new quantum-safe minimum with the old one. |
 | [cardano-keri](https://github.com/lambdasistemi/cardano-keri) (Lean and Aiken) | Substantial Lean model of KERI key rotation, thresholds and conflicting rotations | I found no signature-type failure model. The project tracks places where its model and validator differ. |
 | [Nockchain lean-wallets](https://github.com/nockchain/lean-wallets) (Lean) | Deep proofs about post-quantum signatures and a two-branch spending lock | Its hybrid option has "no Lean statement", and multi-key and rotation security are listed as open research. |
 | [Winnow](https://github.com/winnowwallet/winnow-lean/issues/139) (Lean) | A shipping Bitcoin wallet with proofs of its curve code | Its issue tracker says nothing is yet proved about finalising a shared account's spend. No post-quantum part. |
@@ -42,9 +42,9 @@ It stops working for teams, because a plain threshold doesn't know which keys be
 - For an attacker who can forge one type to still need `m` people, `t ≥ p + m`.
 - Both hold only when `m = p`, so everyone must sign.
 
-I confirmed this by brute force for up to 4 people. It is my own derivation, so it should be reviewed independently. It applies to counting separate keys. Combining both signatures into one hybrid key type, as pq-tuf-artifact does, avoids it.
+[A brute-force check](../experiments/tuf_rules.py) agrees for up to 6 people. It is my own derivation, so it should be reviewed independently. It applies to counting separate keys. Combining both signatures into one hybrid key type, as pq-tuf-artifact does, avoids it.
 
-This is the clearest practical reason for the library to count **people whose required signatures are all valid**, not signatures.
+This is the clearest practical reason not to add both kinds of signature together. The library counts **people whose required signatures are all valid**. Giving each signature type its own threshold also solves it, as [the TUF design](tuf-design.md) found later. TUF's maintainers have [discussed a related trap](https://github.com/theupdateframework/go-tuf/issues/723): with a low threshold, one person's two keys count as two people.
 
 ## Lessons to adopt
 
