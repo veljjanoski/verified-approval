@@ -1,0 +1,10 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# A whole program, since Rattle's authors say to rely on a library's contract only through one.
+rattle_binary(
+    name = "example",
+    deps = [
+        "//:approvals",
+        "@rattle//library/std",
+    ],
+)

@@ -1,0 +1,22 @@
+#![targets("x86_64-linux")]
+
+//! Five signers, and both signatures are required. Its exit status is how many approve.
+//! Draft: never compiled.
+
+use approvals::{count, Verdict};
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 3 }
+{
+    // Counting signatures would give 8, accepting either one 5, and starting at 1 would give 4.
+    // Ignoring the mode would still give 3, so only the contract of `count` rules that out.
+    let verdicts = [
+        Verdict { classical: true, pq: true },
+        Verdict { classical: true, pq: false },
+        Verdict { classical: true, pq: true },
+        Verdict { classical: false, pq: true },
+        Verdict { classical: true, pq: true },
+    ];
+    count(3, &verdicts) as u8
+}

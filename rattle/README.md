@@ -12,6 +12,7 @@ Verus proves things about Rust source code and then trusts the Rust compiler. Ra
 | `specs/Lib.antt` | What "approves" and "how many" mean |
 | `proofs/Invariants.antt` | What stays true during the loop |
 | `proofs/Lib.antt` | The tactic that should prove the rest |
+| `example/` | A small complete program that uses it. Its contract says that 3 of its 5 signers approve. |
 | `check_definitions.py` | Tests `specs/` with Rattle's proof checker alone |
 | `verus/` | The same function in Rust and Verus, for [the comparison](../docs/comparison.md) |
 
@@ -23,7 +24,8 @@ The library's version counts within a given range of the list, and this one coun
 
 1. [Build Rattle](https://github.com/anthropics/rattle/blob/main/rattle/README.md#building-from-source). Its authors say this takes four to six hours on 12 cores with 32 GiB of memory.
 2. Put this project next to the `rattle` checkout, or change the path in `MODULE.bazel`.
-3. In this folder, run `bazel run //:approvals.dev` to list what is still unproved, then `bazel build //:approvals`.
+3. In this folder, run `bazel run //:approvals.dev` and `bazel run //example:example.dev` to list what is still unproved.
+4. Then `bazel build //:approvals //example` gives the verdict. The program's exit status should be 3.
 
 ## Check that the contract means something
 

@@ -73,7 +73,7 @@ The parts that Rattle would generate were small stand-ins. This shows that the *
 ## Still to do
 
 1. Build Rattle, and prove the draft or record what stops it.
-2. Put `count` in a small **complete program**. Rattle's authors say to rely on a library's contract only from a verified program, and its speed has to be measured there too.
+2. Prove [the small **complete program**](../rattle/example/src/main.rt) that uses `count`, which is also an uncompiled draft. Rattle's authors say to rely on a library's contract only from a verified program, and its speed has to be measured there too.
 3. Break the Rattle program in the same five ways.
 4. Measure speed and checking time for both on an idle computer.
 5. Fill in the empty cells, including how long the proof took to write.
