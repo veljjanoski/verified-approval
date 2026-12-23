@@ -1,0 +1,18 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+-- Draft: never checked.
+from Prim.Native.Nat use ℕ, ◌+◌, ◌≤◌
+from Rattle.approvals.crate.given use count-given
+from Rattle.approvals.specs use count_approvals
+from native.List use length
+from std.Path use ◌≡◌
+
+-- `v-iterator` is the list of verdicts that the loop has not reached yet.
+-- The first half gives the result. The second shows that `n` can't overflow.
+abbrev pub count {𝓁} : count-given {𝓁, _}
+count = record {
+  loop-v = λ now.
+      (now.n + count_approvals now.mode now.v-iterator ≡ count_approvals now.mode now.verdicts.now)
+      × (now.n + length now.v-iterator ≤ length now.verdicts.now);
+}

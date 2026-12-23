@@ -97,7 +97,9 @@ An authorise command is 88 bytes. The largest rotation is 31,859 bytes. Unknown 
 2. `state.checks(command)` returns one entry per signer: its ID and the keys its mode requires. Current signers come first. For a rotation, the new signers follow.
 3. The host checks the signatures and gives one verdict per entry, in the same order: classical valid or not, post-quantum valid or not. A missing signature is not valid. Verdicts for a class that isn't required are ignored.
 4. `state.step(command, verdicts)` accepts or rejects. If it accepts, it returns the new state and what was approved: a payload number and digest, or a new authority.
-5. **The host compares the digest with the hash of the file it is about to use,** and saves the new state only if they match. Otherwise a genuine approval could be delivered with a different file.
+5. **The host compares the digest with the hash of the file it is about to use,** and saves the new state only if they match. Otherwise a genuine approval could be delivered with a different file, or be used up by one.
+6. The host saves the approved digest together with the new state, before it uses the file. If it crashes in between, it can finish the job. The same command is not accepted twice.
+7. The host limits how many signatures it checks. Two per entry are always enough.
 
 A rejection comes with a reason, such as `NoQuorum`. The rejection is proved. The reason is only a hint.
 
@@ -107,7 +109,7 @@ Saving and loading the state is not covered yet. A host can store the genesis an
 
 ## 7. Theorems
 
-A **history** is any sequence of accepted commands starting from a well-formed genesis. Two small lemmas, `history_starts` and `history_extends`, connect this to the code: a run of `init` and `step` always forms a history.
+A **history** is any sequence of accepted commands starting from a well-formed genesis. Two small lemmas, `history_starts` and `history_extends`, connect this to the code: a run in which each `step` starts from the state the previous one returned forms a history. A host that goes back to an old state is outside this promise (A4).
 
 A class is **sound** if a valid verdict means the key's holder really signed that exact command. A class that isn't sound gives no guarantee at all: the attacker chooses its verdicts.
 
@@ -166,6 +168,7 @@ KERI's approach of committing to future keys as hashes could narrow this gap. It
 - **Conflicting approvals:** if a quorum signs two different commands for the same position, two verifiers may accept different ones.
 - **Stolen quorum:** whoever controls enough current keys is the authority.
 - **Real identities:** the library can't tell that two signers are the same person. The host should reject alternative encodings of the same key.
+- **Hash collisions:** the library approves a digest. If two files can have the same digest, approving one approves both, so the host must use a sound hash such as SHA-256.
 - **Meaning:** a properly approved release can still be malicious.
 
 ## 9. Checks done
@@ -181,9 +184,9 @@ The theorems are in `verified/src/theorems.rs`, apart from T6, which is in `code
 
 **Build:**
 1. The library in Rust, with T1 to T8 proved in Verus. **Done.**
-2. Shared test vectors, including one for each planted bug. **Done.**
+2. Shared test vectors, including one for each of the 13 kinds of bug in the rules. **Done.**
 3. A command-line demo that moves a release-signing group from Ed25519 to hybrid to post-quantum, with attacks at each stage. It includes the attack on a classical-only verifier that **succeeds**. **Done.**
-4. A Rattle version of one function: counting the signers who approve. *Not started.*
+4. A Rattle version of one function: counting the signers who approve. *Drafted, not compiled.*
 5. A short report comparing the two on proof effort, specification size, speed and what must be trusted. *Waits for item 4.*
 
 **Done when:**

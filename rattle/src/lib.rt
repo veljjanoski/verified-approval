@@ -1,0 +1,27 @@
+#![targets("x86_64-linux")]
+
+//! Counts the signers who approve. Draft: never compiled.
+
+/// What the host found when it checked one signer's signatures.
+#[derive(Clone, Copy)]
+pub struct Verdict {
+    pub classical: bool,
+    pub pq: bool,
+}
+
+/// Modes: 1 is classical, 2 is post-quantum, 3 is both.
+/// A signer counts only if every class that the mode requires was valid.
+#[total]
+pub fn count(mode: u8, verdicts: &[Verdict]) -> usize
+    ensures { result ≡ specs.count_approvals mode verdicts.now }
+{
+    let mut n = 0;
+    for &v in verdicts {
+        let classical_ok = v.classical || !(mode == 1 || mode == 3);
+        let pq_ok = v.pq || !(mode == 2 || mode == 3);
+        if classical_ok && pq_ok {
+            n += 1;
+        }
+    }
+    n
+}

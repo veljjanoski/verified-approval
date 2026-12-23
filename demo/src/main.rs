@@ -19,7 +19,7 @@ fn expect(who: &mut Host, what: &str, file: Option<&str>, command: &[u8], sigs: 
     let text = match &got {
         Ok(()) => "ACCEPTED".to_string(),
         Err(Refused::Rejected(e)) => format!("rejected ({e:?})"),
-        Err(e @ Refused::WrongFile) => format!("rejected ({e:?})"),
+        Err(e) => format!("rejected ({e:?})"),
     };
     println!("  {what:<62} {text}");
     assert_eq!(got, want, "unexpected outcome: {what}");
@@ -54,6 +54,8 @@ fn story() {
     let r = release(&d, 2, 2, "app 2.1");
     let s = sign(&[alice, bob], &r);
     expect(updated, "ATTACK: genuine approval of app 2.1, but the file is malware", Some("malware"), &r, &s, Err(Refused::WrongFile));
+    let junk = vec![s[0].clone(); 1000];
+    expect(updated, "ATTACK: waste time with a thousand copies of a signature", Some("app 2.1"), &r, &junk, Err(Refused::TooManySignatures));
     expect(updated, "the same approval with the real app 2.1", Some("app 2.1"), &r, &s, Ok(()));
     let old = release(&d, 1, 9, "app 1.9");
     expect(updated, "ATTACK: use an approval made for the old group", Some("app 1.9"), &old, &sign(team, &old), no(Reject::WrongVersion));

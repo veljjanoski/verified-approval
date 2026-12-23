@@ -33,7 +33,8 @@ pub open spec fn message(states: Seq<StateS>, events: Seq<Event>, k: int) -> Seq
     encode_command(states[k].domain, states[k].version, events[k].command)
 }
 
-/// Histories are exactly what a host produces. `State::init` gives a well-formed
+/// A host that always continues from the state it was last given produces a
+/// history. `State::init` gives a well-formed
 /// state, which is a history of length zero...
 pub proof fn history_starts(s: StateS)
     requires

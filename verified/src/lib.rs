@@ -651,7 +651,8 @@ impl State {
     }
 
     /// Applies a command. Accepts exactly when the rules in `spec::step` do, and
-    /// reports what was approved. Save the new state before acting on it.
+    /// reports what was approved. First compare the digest with the payload, and
+    /// keep the old state if it differs. Then save the new state, then act on it.
     pub fn step(&self, command: &[u8], verdicts: &[Verdict]) -> (r: Result<(State, Approved), Reject>)
         requires
             self.wf(),

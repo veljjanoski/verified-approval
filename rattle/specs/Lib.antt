@@ -1,0 +1,20 @@
+-- What it means to approve, and how many do. Matches verified/src/spec.rs.
+-- Draft: never checked.
+from Prim.Native.Nat use ℕ, ◌+◌
+from Rattle.approvals.types use Verdict
+from RattleGenerated.Prelude use Bool, List, [], cond, eqb, not, ◌&&◌, ◌||◌, ◌∷◌
+
+abbrev pub needs_classical : ℕ → Bool
+needs_classical mode = eqb mode 1 || eqb mode 3
+
+abbrev pub needs_pq : ℕ → Bool
+needs_pq mode = eqb mode 2 || eqb mode 3
+
+abbrev pub approves : ℕ → Verdict → Bool
+approves mode v = (v.classical || not (needs_classical mode)) && (v.pq || not (needs_pq mode))
+
+-- The Verus version counts from the end of the list and this one from the front.
+-- The total is the same.
+abbrev pub count_approvals : ℕ → List Verdict → ℕ
+count_approvals _ [] = 0
+count_approvals mode (v ∷ rest) = cond (approves mode v) 1 0 + count_approvals mode rest

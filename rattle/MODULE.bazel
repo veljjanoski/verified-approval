@@ -1,0 +1,7 @@
+"""The Rattle experiment. Needs a built Rattle checkout next to this project."""
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "../../rattle/rattle",
+)

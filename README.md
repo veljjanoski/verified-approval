@@ -4,7 +4,7 @@ A small Rust library that answers one question: **did enough of the right people
 
 It keeps answering correctly while people join and leave, and while the group moves from today's signatures (Ed25519) to post-quantum ones (ML-DSA-65). The rules and the code that runs are checked by [Verus](https://github.com/verus-lang/verus), a proof tool for Rust.
 
-**The main result:** once a group requires both signature types, one type can fail *completely*, and an attacker who controls too few signers still can't approve anything. This is proved for whole histories, across changes of people, thresholds and keys, and not just for one message:
+**The main result:** once a verifier has processed the group's move to both signature types, one type can fail *completely*, and an attacker who controls too few signers still can't approve anything. This is proved for whole histories, across changes of people, thresholds and keys, and not just for one message:
 
 - **If Ed25519 fails,** it holds for the group's whole future.
 - **If ML-DSA fails,** it holds for as long as the group still requires Ed25519 too.
@@ -25,8 +25,10 @@ A release-signing group migrates while an attacker tries to take over at every s
 let state = State::init(&genesis)?;            // trusted starting point
 let checks = state.checks(&command)?;          // whose signatures to check
 let verdicts = /* check them with your signature library */;
-let (state, approved) = state.step(&command, &verdicts)?;
-// `approved` holds the hash that was approved. Compare it with your file before you use the file.
+let (next, approved) = state.step(&command, &verdicts)?;
+// 1. Compare the hash in `approved` with your file. If it differs, stop and keep the old state.
+// 2. Save `next` safely.
+// 3. Only then use the file.
 ```
 
 The library does no cryptography, networking or storage. [`demo/src/host.rs`](demo/src/host.rs) is a complete example of the part you write.
@@ -48,7 +50,7 @@ It suits software updates, but the thing approved is just a 32-byte hash. It cou
 
 The exact statements are in [`spec.rs`](verified/src/spec.rs) and [`theorems.rs`](verified/src/theorems.rs). The [specification](docs/spec.md) explains them in plain language, including [what is not promised](docs/spec.md#what-t5-does-not-promise).
 
-**What you still have to trust:** that your signature library works for at least one required type, that your code reports its results honestly and saves the state safely, that the starting point is genuine, and that Verus, its solver and the Rust compiler are correct.
+**What you still have to trust:** that your signature library works for at least one required type, that your code reports its results honestly and saves the state safely, that the starting point is genuine, that the hash you use for files (such as SHA-256) has no known collisions, and that Verus, its solver and the Rust compiler are correct.
 
 ## Check it yourself
 
@@ -74,6 +76,7 @@ Hybrid signatures, threshold signing and key rotation are all well known, and th
 | `verified/` | the library, its specification and its proofs |
 | `demo/` | example host and attack demo, not verified |
 | `reference/`, `vectors/` | independent Python version and shared test vectors |
+| `rattle/` | unfinished experiment, not compiled or proved |
 | `scripts/` | proof, planted-bug and test runners |
 | `docs/` | specification and prior-art check |
 

@@ -19,6 +19,8 @@ pub enum Refused {
     Rejected(Reject),
     /// The command is genuine, but it does not approve this file.
     WrongFile,
+    /// Nobody needs this many signatures. Checking them all would waste time.
+    TooManySignatures,
 }
 
 impl From<Reject> for Refused {
@@ -42,9 +44,11 @@ impl Host {
     /// The state only changes if the file is right. Otherwise someone could pair a
     /// genuine approval with a bad file and use up its number.
     pub fn submit(&mut self, command: &[u8], sigs: &[Sig], file: Option<&[u8]>) -> Result<(), Refused> {
-        let verdicts: Vec<Verdict> = self
-            .state
-            .checks(command)?
+        let checks = self.state.checks(command)?;
+        if sigs.len() > 2 * checks.len() {
+            return Err(Refused::TooManySignatures);
+        }
+        let verdicts: Vec<Verdict> = checks
             .iter()
             .map(|c| Verdict {
                 classical: any_valid(ed25519_valid, &c.classical, command, sigs),
@@ -57,7 +61,10 @@ impl Host {
             (Approved::NewAuthority, None) => {}
             _ => return Err(Refused::WrongFile),
         }
-        self.state = next; // a real host saves this safely before it installs the file
+        // A real host now saves the new state and the approved digest safely, and
+        // then installs the file. If it crashes in between, the saved digest tells
+        // it what to finish, because the same command is not accepted twice.
+        self.state = next;
         Ok(())
     }
 }
