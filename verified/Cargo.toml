@@ -1,0 +1,16 @@
+[package]
+name = "verified-approval"
+description = "Verified group approval that survives key rotation and algorithm failure"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+# Must match the Verus release used in scripts/verify.sh.
+vstd = "=0.0.0-2026-12-20-0236"
+
+[package.metadata.verus]
+verify = true
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }

@@ -1,0 +1,4 @@
+# The Rust version that Verus 0.2026.12.20 is built for.
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"

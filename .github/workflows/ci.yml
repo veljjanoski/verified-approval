@@ -1,0 +1,30 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  proofs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.100.1 --profile minimal
+      - run: bash scripts/get-verus.sh "$HOME/verus"
+      - run: echo "VERUS=$HOME/verus/verus-x86-linux/verus" >> "$GITHUB_ENV"
+      - run: bash scripts/verify.sh
+
+  planted-bugs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.100.1 --profile minimal
+      - run: bash scripts/get-verus.sh "$HOME/verus"
+      - run: echo "VERUS=$HOME/verus/verus-x86-linux/verus" >> "$GITHUB_ENV"
+      - run: python3 scripts/mutants.py --jobs 2
+
+  tests-and-demo:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.100.1 --profile minimal
+      - run: SEED=${{ github.run_number }} bash scripts/test.sh
