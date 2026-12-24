@@ -186,8 +186,8 @@ The theorems are in `verified/src/theorems.rs`, apart from T6, which is in `code
 1. The library in Rust, with T1 to T8 proved in Verus. **Done.**
 2. Shared test vectors, including one for each of the 13 kinds of bug in the rules. **Done.**
 3. A command-line demo that moves a release-signing group from Ed25519 to hybrid to post-quantum, with attacks at each stage. It includes the attack on a classical-only verifier that **succeeds**. **Done.**
-4. A Rattle version of one function: counting the signers who approve. *Drafted, not compiled.*
-5. A short report comparing the two on proof effort, specification size, speed and what must be trusted. *Waits for item 4.*
+4. A Rattle version of one function: counting the signers who approve. **Done.**
+5. A short report comparing the two on proof effort, specification size, speed and what must be trusted. **Done,** in [comparison.md](comparison.md).
 
 **Done when:**
 - all proofs pass in CI with no skipped or assumed steps, other than A1 to A5

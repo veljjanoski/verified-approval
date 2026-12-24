@@ -1,7 +1,6 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
--- Draft: never checked.
 from Prim.Native.Nat use ℕ, ◌+◌, ◌≤◌
 from Rattle.approvals.crate.given use count-given
 from Rattle.approvals.specs use count_approvals

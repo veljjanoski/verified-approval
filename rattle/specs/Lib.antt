@@ -1,5 +1,5 @@
 -- What it means to approve, and how many do. Matches verified/src/spec.rs.
--- Tested by check_definitions.py, but not yet used by Rattle.
+-- Also tested on its own, by check_definitions.py.
 from Prim.Native.Nat use ℕ, ◌+◌
 from Rattle.approvals.types use Verdict
 from RattleGenerated.Prelude use Bool, List, [], cond, eqb, not, ◌&&◌, ◌||◌, ◌∷◌

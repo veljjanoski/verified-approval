@@ -1,6 +1,5 @@
 from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
 
--- Draft: never checked. The default tactic proves the similar example in Rattle's
--- reference. Any goal that it leaves here needs an answer in this file.
+-- The default tactic proves everything that the invariant leaves.
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic

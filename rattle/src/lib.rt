@@ -1,6 +1,6 @@
 #![targets("x86_64-linux")]
 
-//! Counts the signers who approve. Draft: never compiled.
+//! Counts the signers who approve.
 
 /// What the host found when it checked one signer's signatures.
 #[derive(Clone, Copy)]

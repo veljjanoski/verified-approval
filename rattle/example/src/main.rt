@@ -1,7 +1,6 @@
 #![targets("x86_64-linux")]
 
 //! Five signers, and both signatures are required. Its exit status is how many approve.
-//! Draft: never compiled.
 
 use approvals::{count, Verdict};
 

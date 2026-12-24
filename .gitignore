@@ -1,2 +1,5 @@
 target/
 __pycache__/
+rattle/bazel-*
+rattle/broken/
+rattle/MODULE.bazel.lock

@@ -77,8 +77,8 @@ Hybrid signatures, threshold signing and key rotation are all well known, and th
 | `demo/` | example host and attack demo, not verified |
 | `reference/`, `vectors/` | independent Python version and shared test vectors |
 | `experiments/` | client tests and rule model for the TUF design |
-| `rattle/` | unfinished experiment, not compiled or proved |
+| `rattle/` | experiment: one function proved again in Rattle, with a small example proved down to machine code |
 | `scripts/` | proof, planted-bug and test runners |
-| `docs/` | specification, prior-art check, draft TUF design and unfinished Rattle comparison |
+| `docs/` | specification, prior-art check, draft TUF design and Rattle comparison |
 
 Licence: [Apache 2.0](LICENSE).

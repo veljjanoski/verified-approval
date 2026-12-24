@@ -1,0 +1,13 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# Proved too, so that the measured program is a verified one.
+rattle_binary(
+    name = "bench",
+    fallback = False,
+    o3 = True,
+    whole_program = True,
+    deps = [
+        "//:approvals",
+        "@rattle//library/std",
+    ],
+)

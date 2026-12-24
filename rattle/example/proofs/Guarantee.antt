@@ -1,5 +1,5 @@
 -- What the finished proof claims about the whole program. This fails if `main` loses part of its contract.
--- Draft: never checked. It follows the same file in Rattle's own example programs.
+-- It follows the same file in Rattle's own example programs.
 from RattleGenerated.Prelude use ThisTarget
 mod Guarantee ⦃this_target : ThisTarget⦄ where
 

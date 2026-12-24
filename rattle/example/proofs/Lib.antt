@@ -1,6 +1,6 @@
 from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
 
--- Draft: never checked. Any goal that the default tactic leaves needs an answer in this file.
+-- The default tactic proves everything here.
 mod Guarantee
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic

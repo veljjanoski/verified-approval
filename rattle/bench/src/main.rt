@@ -1,0 +1,38 @@
+#![dialect(Rust)]
+#![targets("x86_64-linux")]
+
+//! Times `count` on the same pseudo-random lists as ../../verus/bench.rs, in the same way.
+
+use approvals::{count, Verdict};
+use std::hint::black_box;
+use std::time::Instant;
+
+fn bit(x: &mut u32) -> bool {
+    *x ^= *x << 13;
+    *x ^= *x >> 17;
+    *x ^= *x << 5;
+    *x & 1024 != 0
+}
+
+fn main() {
+    let mut x = 1u32;
+    for size in [5usize, 16, 1000, 1_000_000] {
+        let mut list: Vec<Verdict> = Vec::with_capacity(size);
+        for _ in 0..size {
+            let classical = bit(&mut x);
+            let pq = bit(&mut x);
+            list.push(Verdict { classical, pq });
+        }
+        let rounds = 200_000_000 / size;
+        let mut best = f64::MAX;
+        let mut total = 0;
+        for _ in 0..7 {
+            let start = Instant::now();
+            for _ in 0..rounds {
+                total = count(black_box(3), black_box(&list));
+            }
+            best = best.min(start.elapsed().as_secs_f64() / rounds as f64);
+        }
+        println!("{size} signers: {:.1} ns ({:.3} ns each), {total} approve", best * 1e9, best * 1e9 / size as f64);
+    }
+}
